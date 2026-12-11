@@ -145,3 +145,133 @@ class Waitlist:
 
     def length(self):
         return len(self._queue)
+
+# C6 linked list
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+
+class LoanHistory:
+    def __init__(self):
+        self.head = None
+
+    # Time O(n), space O(1)
+    def append(self, data):
+        node = Node(data)
+        if self.head is None:
+            self.head = node
+            return
+        current = self.head
+        while current.next:
+            current = current.next
+        current.next = node
+
+    # Time O(n), space O(n) for the list we build
+    def to_list(self):
+        result, current = [], self.head
+        while current:
+            result.append(current.data)
+            current = current.next
+        return result
+
+    # Time O(n), space O(1)
+    def count(self):
+        total, current = 0, self.head
+        while current:
+            total += 1
+            current = current.next
+        return total
+
+# C7 recursion 
+# Time O(d) for d digits, space O(d) call stack
+def sum_of_digits(n):
+    n = abs(n)
+    if n < 10:                                 
+        return n
+    return n % 10 + sum_of_digits(n // 10)       
+# Time O(N) for N entries, space O(depth)
+def count_books(shelf):
+    total = 0
+    for value in shelf.values():
+        if isinstance(value, dict):
+            total += count_books(value)          
+        else:
+            total += value                       
+    return total
+
+# Time O(2^n), space O(n)
+def fib(n):
+    if n <= 1:                                   
+        return n
+    return fib(n - 1) + fib(n - 2)               
+
+# Time O(n), space O(n)
+@lru_cache(maxsize=None)
+def fib_fast(n):
+    if n <= 1:
+        return n
+    return fib_fast(n - 1) + fib_fast(n - 2)
+
+SHELF = {"Fiction": {"Novels": 12, "Short stories": 5},
+         "Tech": {"Python": 8, "Data": {"SQL": 4, "Cloud": 3}},
+         "Magazines": 6}
+
+if __name__ == "__main__":
+    isbns = [b["isbn"] for b in BOOKS]
+
+    print("== C1 searching ==")
+    for target in ("ISBN-1008", "ISBN-2000"):
+        print(f"  {target}: linear -> {linear_search(isbns, target)}, "
+              f"binary -> {binary_search(isbns, target)}  (index, steps)")
+
+    print("\n== C2 sorting ==")
+    print("  start:", [7, 3, 9, 1, 5])
+    print("  result:", insertion_sort([7, 3, 9, 1, 5], show=True))
+    for b in sort_by_genre_then_price(BOOKS):
+        print(f"  {b['genre']:<12} Rs.{b['price']}  {b['title']}")
+
+    print("\n== C3 palindrome titles ==")
+    for t in ("Never Odd or Even", "Monsoon Letters", "Step on no pets!"):
+        print(f"  {t!r}: {is_palindrome_title(t)}")
+
+    print("\n== C4 hashing ==")
+    print("  genre_frequency:", genre_frequency(BOOKS))
+    print("  find_duplicates:", find_duplicates(
+        ["ISBN-1001", "ISBN-1002", "ISBN-1001", "ISBN-1005", "ISBN-1002", "ISBN-1009"]))
+    for budget in (900, 1000, 100):
+        print(f"  two_sum_budget({budget}):", two_sum_budget(BOOKS, budget))
+    for author, titles in group_by_author(BOOKS).items():
+        print(f"  {author}: {titles}")
+
+    print("\n== C5 stack and queue ==")
+    undo = UndoStack()
+    undo.push("add book ISBN-1011")
+    undo.push("delete member M106")
+    print("  peek:", undo.peek(), "| pop:", undo.pop(), "| pop:", undo.pop())
+    try:
+        undo.pop()
+    except IndexError as err:
+        print("  empty stack ->", err)
+    line = Waitlist()
+    for who in ("Anitha R", "Celina D", "Faizal A"):
+        line.join(who)
+    print("  waiting:", line.length(), "| next:", line.next_member(),
+          "| left:", line.length())
+    line.next_member()
+    line.next_member()
+    try:
+        line.next_member()
+    except IndexError as err:
+        print("  empty waitlist ->", err)
+
+    print("\n== C6 linked list ==")
+    history = LoanHistory()
+    for title in ("Python Crash Path", "The Silent River", "Python for Data"):
+        history.append(title)
+    print("  to_list:", history.to_list(), "| count:", history.count())
+
+    print("\n== C7 recursion ==")
+    print("  sum_of_digits(2026) =", sum_of_digits(2026))
+    print("  count_books(shelf)  =", count_books(SHELF))
+    print("  fib(10) =", fib(10), "| fib_fast(35) =", fib_fast(35))
