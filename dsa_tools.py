@@ -71,3 +71,77 @@ def is_palindrome_title(title):
             left += 1
             right -= 1
     return True
+
+# C4 hashing
+# Time O(n), space O(g) where g = number of genres
+def genre_frequency(books):
+    counts = {}
+    for book in books:
+        counts[book["genre"]] = counts.get(book["genre"], 0) + 1
+    return counts
+
+# Time O(n), space O(n)
+def find_duplicates(isbns):
+    seen, repeated = set(), set()
+    for isbn in isbns:
+        if isbn in seen:
+            repeated.add(isbn)
+        seen.add(isbn)
+    return sorted(repeated)
+
+# Time O(n), space O(n): one pass, remember price -> title
+def two_sum_budget(books, budget):
+    seen = {}
+    for book in books:
+        missing = budget - book["price"]
+        if missing in seen:
+            return seen[missing], book["title"]
+        seen[book["price"]] = book["title"]
+    return None
+
+# Time O(n), space O(n)
+def group_by_author(books):
+    groups = {}
+    for book in books:
+        groups.setdefault(book["author"], []).append(book["title"])
+    return groups
+
+# C5 stack and queue 
+class UndoStack:
+    """Last action in is the first one undone. Every method is O(1)."""
+
+    def __init__(self):
+        self._actions = []
+
+    def push(self, action):
+        self._actions.append(action)
+
+    def pop(self):
+        if self.is_empty():
+            raise IndexError("nothing to undo: the stack is empty")
+        return self._actions.pop()
+
+    def peek(self):
+        if self.is_empty():
+            raise IndexError("nothing to peek at: the stack is empty")
+        return self._actions[-1]
+
+    def is_empty(self):
+        return not self._actions
+
+class Waitlist:
+    """First member in is the first served. Every method is O(1)."""
+
+    def __init__(self):
+        self._queue = deque()
+
+    def join(self, member):
+        self._queue.append(member)
+
+    def next_member(self):
+        if not self._queue:
+            raise IndexError("nobody is waiting: the waitlist is empty")
+        return self._queue.popleft()
+
+    def length(self):
+        return len(self._queue)
