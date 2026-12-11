@@ -116,3 +116,55 @@ class StaffMember(Member):
 
     def describe(self):
         return super().describe() + " | staff: higher limit, lower fine"
+
+class Library:
+    def __init__(self):
+        self.books = {}              
+        self.members = {}            
+        self.total_fines = 0
+
+    def add_books(self, *books):
+        for book in books:
+            self.books[book.isbn] = book
+
+    def add_member(self, member, **details):
+        for key, value in details.items():      
+            setattr(member, key, value)
+        self.members[member.member_id] = member
+
+    def _find_member(self, member_id):
+        if member_id not in self.members:
+            raise MemberNotFoundError(f"no member with id {member_id}")
+        return self.members[member_id]
+
+    def _find_book(self, isbn):
+        if isbn not in self.books:
+            raise LibraryError(f"no book with isbn {isbn}")
+        return self.books[isbn]
+
+    @log_action
+    def borrow(self, member_id, isbn):
+        member = self._find_member(member_id)
+        member.borrow(self._find_book(isbn))
+
+    @log_action
+    def give_back(self, member_id, isbn, days_late=0):
+        member = self._find_member(member_id)
+        fine = member.return_book(self._find_book(isbn), days_late)
+        self.total_fines += fine
+        return fine
+
+    def genre_titles(self):
+        genres = sorted({b.genre for b in self.books.values()})
+        return {g: [b.title for b in self.books.values() if b.genre == g]
+                for g in genres}
+
+    def books_on_loan(self):
+        for member in self.members.values():
+            for book in member.loans:
+                yield member.name, book.title
+
+def print_report(items):
+    """Works for anything that has a describe() method."""
+    for item in items:
+        print(" ", item.describe())
