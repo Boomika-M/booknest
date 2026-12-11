@@ -1,8 +1,11 @@
 import sqlite3
 from datetime import date
+from pathlib import Path
 
-DB_FILE = "booknest.db"
-SCHEMA_FILE = "schema.txt"
+HERE = Path(__file__).resolve().parent
+DB_FILE = str(HERE / "booknest.db")
+SCHEMA_FILE = HERE / "schema.sql"
+SCHEMA_FALLBACK = HERE / "schema_local.txt"   # same text, for PCs that block .sql files
 FINE_PER_DAY = {"Student": 5, "Staff": 2}     
 
 def get_connection(db_file=DB_FILE):
@@ -12,8 +15,11 @@ def get_connection(db_file=DB_FILE):
 
 def setup(conn):
     """Build every table and the starting data from schema.sql."""
-    with open(SCHEMA_FILE, encoding="utf-8") as f:
-        conn.executescript(f.read())
+    try:
+        script = SCHEMA_FILE.read_text(encoding="utf-8")
+    except PermissionError:           # some locked-down PCs refuse .sql files
+        script = SCHEMA_FALLBACK.read_text(encoding="utf-8")
+    conn.executescript(script)
 
 def member_loans(conn, member_id):
     sql = """
