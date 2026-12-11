@@ -88,3 +88,28 @@ FROM members
 WHERE member_id IN (SELECT member_id
                     FROM loans
                     WHERE return_date IS NULL AND due_date < '2026-12-15');
+
+
+-- ===== A8 Transactions =====
+-- Anitha returns L02 on 2026-12-15. Due date was 2026-12-04, so 11 days late.
+-- Student fine = 11 x Rs.5 = Rs.55.
+
+-- Check L02 and its book (run before and after)
+SELECT l.loan_id, l.return_date, l.fine, b.book_id, b.copies, b.available
+FROM loans l
+JOIN books b ON b.book_id = l.book_id
+WHERE l.loan_id = 'L02';
+
+-- Transaction 1: COMMIT
+BEGIN TRANSACTION;
+UPDATE loans SET return_date = '2026-12-15', fine = 55 WHERE loan_id = 'L02';
+UPDATE books SET available = available + 1 WHERE book_id = 'B03';
+COMMIT;
+
+-- Check B02 (run before and after the rollback)
+SELECT book_id, copies, available FROM books WHERE book_id = 'B02';
+
+-- Transaction 2: ROLLBACK on purpose
+BEGIN TRANSACTION;
+UPDATE books SET available = available - 1 WHERE book_id = 'B02';
+ROLLBACK;
