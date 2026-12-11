@@ -20,3 +20,29 @@ FROM members
 WHERE city IN ('Chennai', 'Madurai')
   AND join_date BETWEEN '2025-01-01' AND '2025-12-31';
 
+
+-- ===== A5 Joins =====
+
+-- A5(a) INNER JOIN: books currently on loan, earliest due date first
+SELECT m.name, b.title, l.due_date
+FROM loans l
+INNER JOIN books   b ON b.book_id   = l.book_id
+INNER JOIN members m ON m.member_id = l.member_id
+WHERE l.return_date IS NULL
+ORDER BY l.due_date;
+
+-- A5(b) LEFT JOIN: books that have never been borrowed
+SELECT b.book_id, b.title
+FROM books b
+LEFT JOIN loans l ON l.book_id = b.book_id
+WHERE l.loan_id IS NULL;
+
+-- A5(c) RIGHT JOIN: every member with their number of loans (0 included)
+-- (RIGHT JOIN needs SQLite 3.39 or newer)
+SELECT m.member_id, m.name, COUNT(l.loan_id) AS total_loans
+FROM loans l
+RIGHT JOIN members m ON m.member_id = l.member_id
+GROUP BY m.member_id, m.name
+ORDER BY m.member_id;
+
+-- A5(d) FULL OUTER JOIN is explained in answers.md
