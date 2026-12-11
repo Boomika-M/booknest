@@ -1,0 +1,1 @@
+# No external packages are needed - BookNest uses only the Python standard library.
