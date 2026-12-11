@@ -55,3 +55,64 @@ class Book:
         return (f"{self.title} by {self.author} [{self.genre}] "
                 f"Rs.{self.price} - {self.available}/{self._copies} on shelf")
 
+class Member(ABC):
+    def __init__(self, member_id, name, email):
+        self.member_id = member_id
+        self.name = name
+        self.email = email
+        self.__loans = []       
+
+    @property
+    def loans(self):
+        return list(self.__loans)    
+
+    @property
+    @abstractmethod
+    def borrow_limit(self):
+        pass
+        """How many books this kind of member may hold."""
+
+    @abstractmethod
+    def fine_per_day(self):
+        pass
+        """Rupees charged for each late day."""
+
+    def borrow(self, book):
+        if len(self.__loans) >= self.borrow_limit:
+            raise BorrowLimitError(
+                f"{self.name} already has {self.borrow_limit} books")
+        if book.available == 0:
+            raise BookUnavailableError(f"'{book.title}' has no copy on the shelf")
+        book.available -= 1
+        self.__loans.append(book)
+
+    def return_book(self, book, days_late=0):
+        if book not in self.__loans:
+            raise LibraryError(f"{self.name} has not borrowed '{book.title}'")
+        self.__loans.remove(book)
+        book.available += 1
+        return days_late * self.fine_per_day()
+
+    def describe(self):
+        return (f"{self.member_id} {self.name} ({type(self).__name__}) - "
+                f"{len(self.__loans)}/{self.borrow_limit} books")
+
+
+class StudentMember(Member):
+    @property
+    def borrow_limit(self):
+        return 3
+
+    def fine_per_day(self):
+        return 5
+
+class StaffMember(Member):
+    @property
+    def borrow_limit(self):
+        return 5
+
+    def fine_per_day(self):
+        return 2
+
+    def describe(self):
+        return super().describe() + " | staff: higher limit, lower fine"
