@@ -113,3 +113,15 @@ SELECT book_id, copies, available FROM books WHERE book_id = 'B02';
 BEGIN TRANSACTION;
 UPDATE books SET available = available - 1 WHERE book_id = 'B02';
 ROLLBACK;
+
+
+-- ===== A9 Indexes =====
+
+-- Plan BEFORE the index
+EXPLAIN QUERY PLAN SELECT * FROM loans WHERE member_id = 'M101';
+
+-- Create an index on the column we search by
+CREATE INDEX idx_loans_member ON loans(member_id);
+
+-- Plan AFTER the index
+EXPLAIN QUERY PLAN SELECT * FROM loans WHERE member_id = 'M101';
