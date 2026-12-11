@@ -46,3 +46,45 @@ GROUP BY m.member_id, m.name
 ORDER BY m.member_id;
 
 -- A5(d) FULL OUTER JOIN is explained in answers.md
+
+
+-- ===== A6 Aggregations =====
+
+-- A6(a) Members with 3 or more loans in total
+SELECT m.name, COUNT(*) AS total_loans
+FROM loans l
+JOIN members m ON m.member_id = l.member_id
+GROUP BY m.member_id, m.name
+HAVING COUNT(*) >= 3;
+
+-- A6(b) Per genre: number of loans, total fines, highest fine
+SELECT b.genre,
+       COUNT(*)    AS loans,
+       SUM(l.fine) AS total_fines,
+       MAX(l.fine) AS highest_fine
+FROM loans l
+JOIN books b ON b.book_id = l.book_id
+GROUP BY b.genre;
+
+-- A6(c) Per genre: average (1 decimal), minimum and maximum book price
+SELECT genre,
+       ROUND(AVG(price), 1) AS avg_price,
+       MIN(price)           AS min_price,
+       MAX(price)           AS max_price
+FROM books
+GROUP BY genre;
+
+-- ===== A7 Subqueries =====
+
+-- A7(a) Books priced above the average book price
+SELECT title, price
+FROM books
+WHERE price > (SELECT AVG(price) FROM books)
+ORDER BY price;
+
+-- A7(b) Members who have an overdue loan (not returned, due before 2026-12-15)
+SELECT name
+FROM members
+WHERE member_id IN (SELECT member_id
+                    FROM loans
+                    WHERE return_date IS NULL AND due_date < '2026-12-15');
