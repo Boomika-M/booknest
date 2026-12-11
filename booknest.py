@@ -168,3 +168,82 @@ def print_report(items):
     """Works for anything that has a describe() method."""
     for item in items:
         print(" ", item.describe())
+
+def main():
+    library = Library()
+
+    catalogue = [
+        ("ISBN-1001", "Python Crash Path", "R. Menon", "Programming", 550, 2),
+        ("ISBN-1002", "Data Stories", "A. Iyer", "Data", 420, 1),
+        ("ISBN-1003", "The Silent River", "K. Das", "Fiction", 350, 3),
+        ("ISBN-1004", "Learning SQL Fast", "R. Menon", "Programming", 480, 2),
+        ("ISBN-1005", "Monsoon Letters", "S. Rao", "Fiction", 299, 1),
+    ]
+    library.add_books(*[Book(*row) for row in catalogue])
+    library.add_member(StudentMember("M101", "Anitha R", "anitha@example.com"),
+                       city="Chennai")
+    library.add_member(StaffMember("M102", "Bharath K", "bharath@example.com"),
+                       city="Madurai")
+
+    print("== Validated setter ==")
+    empty_shelf = Book("ISBN-0000", "Empty Shelf", "Nobody", "Misc", 100, copies=0)
+    try:
+        empty_shelf.available = 2
+    except ValueError as err:
+        print("  Caught:", err)
+
+    actions = [
+        ("borrow", "M101", "ISBN-1001"), ("borrow", "M101", "ISBN-1005"),
+        ("borrow", "M102", "ISBN-1005"), ("borrow", "M101", "ISBN-1003"),
+        ("borrow", "M101", "ISBN-1004"), ("borrow", "M999", "ISBN-1002"),
+        ("return", "M101", "ISBN-1005", 4), ("borrow", "M102", "ISBN-1005"),
+        ("return", "M102", "ISBN-1005", 3),
+    ]
+
+    print("\n== Processing actions ==")
+    failed = 0
+    for kind, member_id, isbn, *extra in actions:
+        print(f"-> {kind} {member_id} {isbn}")
+        try:
+            if kind == "borrow":
+                library.borrow(member_id, isbn)
+                print("   done")
+            else:
+                fine = library.give_back(member_id, isbn, *extra)
+                print(f"   returned, fine Rs.{fine}")
+        except LibraryError as err:
+            failed += 1
+            print(f"   FAILED: {err}")
+        finally:
+            print("   (action finished)")
+    print(f"\nFailed actions: {failed}")
+
+    print("\n== Reports (same function, two kinds of object) ==")
+    print("Books:")
+    print_report(library.books.values())
+    print("Members:")
+    print_report(library.members.values())
+
+    print("\n== Books on loan ==")
+    for name, title in library.books_on_loan():
+        print(f"  {name}: {title}")
+
+    print("\n== Titles by genre ==")
+    for genre, titles in library.genre_titles().items():
+        print(f"  {genre}: {titles}")
+
+    cheap = list(filter(lambda b: b.price < 400, library.books.values()))
+    print("\n== Books under Rs.400 ==")
+    print("  ", [b.title for b in cheap])
+
+    with_gst = list(map(lambda b: (b.title, round(b.price * 1.10, 2)),
+                        library.books.values()))
+    print("\n== Prices with 10% GST ==")
+    for title, price in with_gst:
+        print(f"  {title}: Rs.{price}")
+
+    print(f"\nTotal fines collected: Rs.{library.total_fines}")
+    print(f"Total Book objects created: {Book.total_books}")
+
+if __name__ == "__main__":
+    main()
